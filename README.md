@@ -2,7 +2,7 @@
 
 **Windows watchdog and player monitoring for Ground Branch dedicated servers**
 
-Created by **Blackheart_Six and ChatGPT AI**
+Created by **Blackheart_Six and assisted by ChatGPT AI**
 
 ---
 
@@ -236,4 +236,4 @@ Do not include live player history logs when sharing or publishing the watchdog 
 
 ---
 
-**Created by Blackheart_Six and ChatGPT AI**
+Created by **Blackheart_Six and assisted by ChatGPT AI**
