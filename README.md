@@ -27,7 +27,6 @@ The player monitor tracks player connections and disconnections, maintains a loc
 | `GroundBranchWatchdog.bat` | Main server watchdog and restart process |
 | `GroundBranchPlayerMonitor.ps1` | Monitors player activity and maintains player history |
 | `SendDiscord.ps1` | Sends notifications to Discord |
-| `.gitignore` | Excludes local logs and private files from Git |
 
 ## Requirements
 
