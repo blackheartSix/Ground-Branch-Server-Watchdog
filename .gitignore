@@ -1,0 +1,14 @@
+# Private player history - NEVER publish
+GroundBranchPlayerHistory.log
+*PlayerHistory*.log
+
+# Watchdog and local log files
+*.log
+
+# Temporary and backup files
+*.tmp
+*.bak
+
+# Environment files - may contain private settings
+.env
+.env.*
