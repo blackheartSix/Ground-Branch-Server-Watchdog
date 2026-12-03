@@ -1,58 +1,55 @@
 # Ground Branch Watchdog
 
-**Created by Blackheart_Six and ChatGPT AI**
+**Windows watchdog and player monitoring for Ground Branch dedicated servers**
 
-A Windows batch-file watchdog and PowerShell player-monitoring system for Ground Branch dedicated servers.
+Created by **Blackheart_Six and ChatGPT AI**
 
-The watchdog monitors the Ground Branch server process, checks for updates through SteamCMD, starts the server when it is offline, and sends status notifications to Discord.
+---
 
-The player monitor tracks player connections and disconnections, maintains a local player history, and reports current player counts to Discord.
+## 1. Overview
 
-## Features
+The Ground Branch Watchdog is a Windows-based utility designed to start, update, and monitor a Ground Branch dedicated server.
 
-- Monitors the Ground Branch dedicated server process.
-- Automatically checks for server updates through SteamCMD.
-- Starts the server when it is not detected.
-- Detects server startup failures and retries.
-- Starts a separate player-monitoring process.
-- Tracks player connections and disconnections.
-- Records player names and SteamIDs in a local history file.
-- Sends server and player notifications to Discord.
-- Keeps the Discord webhook in a Windows environment variable rather than in the scripts.
+It also monitors player connections and disconnections, records player history, and sends server and player notifications to Discord.
 
-## Files
+This package is intended for Ground Branch. It does not include Arma Reforger monitoring or hardware monitoring.
 
-| File | Purpose |
+## 2. Package Contents
+
+This package contains three script files and a Git configuration file:
+
+| File | Description |
 |---|---|
-| `GroundBranchWatchdog.bat` | Main server watchdog and restart process |
-| `GroundBranchPlayerMonitor.ps1` | Monitors player activity and maintains player history |
-| `SendDiscord.ps1` | Sends notifications to Discord |
-| `.gitignore` | Excludes local logs and private files from Git |
+| `GroundBranchWatchdog.bat` | Starts, updates, and monitors the Ground Branch dedicated server |
+| `GroundBranchPlayerMonitor.ps1` | Monitors player connections and disconnections and records player history |
+| `SendDiscord.ps1` | Sends watchdog and player-monitor notifications to Discord |
+| `.gitignore` | Excludes local logs and private files from Git tracking |
 
-## Requirements
+## 3. Requirements
 
-- Windows computer or dedicated server
-- Ground Branch dedicated server installation
-- SteamCMD
+- Windows computer running a Ground Branch dedicated server
+- SteamCMD installed on the computer
 - Windows PowerShell
-- Discord server and webhook URL
+- Discord server and Discord webhook (optional)
 
-## Installation
+## 4. Installation
 
 1. Download or clone this repository.
-2. Place the three script files together in a folder on your server.
-3. Open `GroundBranchWatchdog.bat` in a text editor.
-4. Review the configuration paths and settings.
-5. Configure the Discord webhook environment variable as described below.
-6. Start the watchdog by running `GroundBranchWatchdog.bat`.
+2. Create a folder to hold the watchdog files. For example:
 
-## Configuration
+   `C:\ServerWatchDogs`
 
-**Important:** The paths in the included scripts reflect the original author's installation. They are examples, not required installation locations. You must adjust them to match your own server setup.
+3. Copy the three script files into that folder.
+4. Keep all three files together in the same folder.
+5. Keep the supplied `.gitignore` file in the repository.
 
-### 1. Watchdog configuration
+**Important:** The folder shown above is an example, not a required installation location. You can use another location as long as all three script files remain together.
 
-Open `GroundBranchWatchdog.bat` and locate the configuration section:
+## 5. Configure the Watchdog
+
+Open `GroundBranchWatchdog.bat` in a text editor such as Notepad.
+
+Find the configuration section near the top of the file:
 
 ```bat
 set "SERVER_DIR=C:\groundbranchserver"
@@ -67,9 +64,18 @@ Adjust the directory paths to match your installation.
 
 The server executable name, Steam application ID, and server window title should match your Ground Branch installation and launch configuration.
 
-### 2. Player monitor configuration
+The supplied watchdog uses:
 
-Open `GroundBranchPlayerMonitor.ps1` and locate the configuration section:
+- **Steam App ID:** `476400`
+- **SteamCMD:** Used to check for and install server updates.
+
+Review the server startup arguments in the batch file. If your server setup requires different arguments, adjust them carefully for your installation.
+
+## 6. Configure the Player Monitor
+
+Open `GroundBranchPlayerMonitor.ps1` in a text editor.
+
+Find the configuration section:
 
 ```powershell
 $LogDirectory = "C:\groundbranchserver\GroundBranch\Saved\Logs"
@@ -79,27 +85,61 @@ $GameName = "GROUND BRANCH"
 
 Adjust these settings:
 
-- `$LogDirectory`: Location of your Ground Branch server log files.
-- `$MaxPlayers`: Your server's maximum player count.
-- `$GameName`: Name displayed in Discord player notifications.
+| Setting | Description |
+|---|---|
+| `$LogDirectory` | Location of your Ground Branch server log files |
+| `$MaxPlayers` | Maximum player count configured for your server |
+| `$GameName` | Name displayed in Discord player notifications |
 
 The monitor looks for the newest `GroundBranch*.log` file in the configured log directory.
 
-### 3. Discord webhook configuration
+## 7. Configure Discord Notifications
 
-The Discord webhook is stored as a Windows **User environment variable** named:
+Discord notifications are optional.
+
+Each server administrator must create their own Discord webhook.
+
+### 1. Create a Discord webhook
+
+1. Open your Discord server.
+2. Navigate to the text channel where you want notifications to appear.
+3. Open the channel's **Edit Channel** settings.
+4. Select **Integrations**.
+5. Select **Webhooks**.
+6. Click **New Webhook**.
+7. Give the webhook a name, such as `Ground Branch Watchdog`.
+8. Confirm that it is assigned to the correct notification channel.
+9. Click **Copy Webhook URL**.
+
+Keep this URL private. Do not share it or publish it on GitHub.
+
+### 2. Configure the Windows environment variable
+
+The scripts read the webhook from a Windows User environment variable named:
 
 `DISCORD_WEBHOOK_URL`
 
-Create this variable in Windows Environment Variables and set its value to your Discord webhook URL.
+To set the variable:
 
-Do not paste the webhook URL directly into `SendDiscord.ps1`.
+1. Open Windows PowerShell under the same Windows account that will run the watchdog.
+2. Paste the following commands:
 
-After creating or changing the variable, restart the watchdog and any PowerShell sessions that need to use it.
+```powershell
+$Webhook = Read-Host "Paste your Discord webhook URL"
+[Environment]::SetEnvironmentVariable("DISCORD_WEBHOOK_URL", $Webhook, "User")
+Remove-Variable Webhook
+```
 
-**Never publish your Discord webhook URL.** Anyone with access to it may be able to send messages to your Discord channel.
+3. Paste your own Discord webhook URL when prompted.
+4. Close and reopen any command windows or applications that were already running before setting the variable.
 
-## Starting the Watchdog
+Run the watchdog under the same Windows user account where the environment variable was created.
+
+**Important:** Anyone with access to your webhook URL may be able to post messages to your Discord channel.
+
+If you do not configure a webhook, Discord notifications will not work. The watchdog and player monitor can still be used without Discord notifications.
+
+## 8. Starting the Watchdog
 
 Run:
 
@@ -116,23 +156,34 @@ The watchdog will:
 
 The watchdog uses the server window title for process detection. Avoid changing the configured title unless you also update the watchdog configuration.
 
-## Server Shutdown and Restart
+## 9. Server Shutdown and Restart
+
+Ground Branch supports scheduled server shutdown and restart settings through its server configuration (`server.ini`).
 
 The watchdog detects when the Ground Branch server process stops and begins its update and startup process.
 
-Scheduled shutdown settings are separate from the watchdog and should be configured through the Ground Branch server configuration (`server.ini`) where applicable.
+Scheduled shutdown settings are separate from the watchdog and should be configured through the Ground Branch server configuration where applicable.
 
 The watchdog does not configure the server's scheduled shutdown settings.
 
-## Local Logs and Player Privacy
+## 10. Log Files and Player History
+
+The watchdog creates:
+
+`GroundBranchWatchdog.log`
+
+This file records watchdog activity and SteamCMD update output.
 
 The player monitor creates:
 
 `GroundBranchPlayerHistory.log`
 
-This file records player connection and disconnection events, including player names and SteamIDs.
+This file records player connection and disconnection events, including:
 
-**IMPORTANT: PLAYER HISTORY IS PRIVATE.**
+- Player names
+- SteamIDs
+
+**IMPORTANT — KEEP PLAYER HISTORY PRIVATE**
 
 - Do not upload `GroundBranchPlayerHistory.log` to GitHub.
 - Do not publish player names or SteamIDs.
@@ -141,48 +192,47 @@ This file records player connection and disconnection events, including player n
 
 The included `.gitignore` excludes log files and player history from Git tracking.
 
-The watchdog also creates:
+**Ground Branch recommends regular server shutdown and restart.** Follow the server's recommended restart practices and configure scheduled shutdown settings through `server.ini` where applicable.
 
-`GroundBranchWatchdog.log`
+Do not include live player history logs when sharing or publishing the watchdog package.
 
-This file records watchdog activity and SteamCMD update output.
+## 11. Troubleshooting
 
-Keep these local files on your server. Do not include them in public releases.
+### Watchdog does not detect the server
 
-## Troubleshooting
+- Check `SERVER_DIR` and `SERVER_BIN` in `GroundBranchWatchdog.bat`.
+- Confirm the server executable exists at the configured location.
+- Confirm `SERVER_TITLE` matches the actual server window title.
 
-### Discord notifications are not working
+### SteamCMD update fails
 
-Check that:
+- Check `STEAMCMD_DIR`.
+- Confirm `steamcmd.exe` exists in that directory.
+- Confirm the server computer has internet access.
 
-- `DISCORD_WEBHOOK_URL` exists as a Windows User environment variable.
-- The webhook URL is correct.
-- The watchdog is running under the same Windows user that owns the environment variable.
+### Player monitor does not detect players
 
-### The watchdog does not detect the server
+- Check `$LogDirectory` in `GroundBranchPlayerMonitor.ps1`.
+- Confirm the path points to your Ground Branch server's log directory.
+- Confirm the server is generating `GroundBranch*.log` files.
+- Confirm `GroundBranchPlayerMonitor.ps1` and `SendDiscord.ps1` are in the same folder.
 
-Check that:
+### Discord notifications fail
 
-- The Ground Branch server is running.
-- `SERVER_TITLE` matches the actual server window title.
-- The server executable and directory paths are correct.
+- Confirm `DISCORD_WEBHOOK_URL` is set for the Windows user running the watchdog.
+- Confirm the webhook URL is valid.
+- Confirm the webhook is assigned to the correct Discord channel.
+- Restart the watchdog after setting or changing the variable.
 
-### The player monitor does not detect players
+## 12. Important Notes
 
-Check that:
-
-- `$LogDirectory` points to the Ground Branch server's log directory.
-- The server is generating `GroundBranch*.log` files.
-- `GroundBranchPlayerMonitor.ps1` and `SendDiscord.ps1` are in the same folder.
-
-## Important Notes
-
-- This project is provided as-is.
-- Your installation paths and server settings may differ from the author's.
-- Review the configuration before running the watchdog.
-- Keep your Discord webhook private.
-- Keep player history and local logs private.
-- Do not publish personal player information.
+- The supplied paths are from the original author's computer. They must be changed to match your own installation.
+- Keep the three script files together in one folder.
+- Keep the `.gitignore` file in the repository.
+- Each administrator must use their own Discord webhook.
+- Do not share your Discord webhook URL.
+- Do not publish live server logs, player history, SteamIDs, or private configuration files.
+- Test the watchdog in your own server environment before relying on it for unattended operation.
 
 ---
 
